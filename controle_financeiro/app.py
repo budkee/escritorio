@@ -9,6 +9,7 @@ from dotenv import load_dotenv  # Importa a biblioteca dotenv
 
 
 class EmailScheduler:
+    
     def __init__(self, sender_email, receiver_email, password):
         self.sender_email = sender_email
         self.receiver_email = receiver_email
@@ -63,6 +64,7 @@ class EmailScheduler:
 
 
 if __name__ == "__main__":
+    
     # Carrega as variáveis de ambiente do arquivo .env
     load_dotenv()
 

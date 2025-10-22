@@ -1,8 +1,34 @@
-#! /bin/zsh
-# Execute o script com o comando: source venv_setup.sh
-# Para sair do ambiente virtual, execute o comando: deactivate
-python3 -m venv .venv
-source .venv/bin/activate   
-python3 -m ensurepip --upgrade
-pip install --upgrade pip
-pip list
+#!/usr/bin/env bash
+set -e
+
+# Versão do Python que você quer usar
+PYTHON_VERSION="3.13.1"
+# Nome do ambiente virtual
+VENV_NAME="ecommerce-env"
+
+echo "🔎 Verificando se o Python $PYTHON_VERSION está instalado..."
+if ! pyenv versions --bare | grep -q "^${PYTHON_VERSION}\$"; then
+    echo "⬇️ Instalando Python $PYTHON_VERSION via pyenv..."
+    pyenv install "$PYTHON_VERSION"
+else
+    echo "✅ Python $PYTHON_VERSION já está instalado."
+fi
+
+echo "🔎 Verificando se o virtualenv $VENV_NAME existe..."
+if ! pyenv virtualenvs --bare | grep -q "^${VENV_NAME}\$"; then
+    echo "⬇️ Criando virtualenv $VENV_NAME..."
+    pyenv virtualenv "$PYTHON_VERSION" "$VENV_NAME"
+else
+    echo "✅ Virtualenv $VENV_NAME já existe."
+fi
+
+echo "📌 Definindo $VENV_NAME como ambiente local do projeto..."
+pyenv local "$VENV_NAME"
+
+echo "⚡ Ativando ambiente $VENV_NAME..."
+pyenv activate "$VENV_NAME"
+
+echo "⚡ Atualizando pip..."
+pip install --upgrade pip 
+
+echo "✅ Ambiente pronto! Para sair use: pyenv deactivate"
