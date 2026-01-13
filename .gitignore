@@ -5,3 +5,5 @@ img/
 credentials.json
 credentials_OAuth2.json
 uploads/
+todos.md
+recovery-codes/
