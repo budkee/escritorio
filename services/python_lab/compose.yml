@@ -1,0 +1,49 @@
+services:
+  # Servidor Python + JupyterLab
+  python-lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: python_lab_app
+    restart: unless-stopped
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    volumes:
+      - ./app:/workspace
+    environment:
+      - JUPYTER_TOKEN=${JUPYTER_TOKEN}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=5432
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - LOGS_DB_NAME=${LOGS_DB_NAME}
+      - NOTEBOOKS_DB_NAME=${NOTEBOOKS_DB_NAME}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --ServerApp.token='${JUPYTER_TOKEN}'"
+
+  # Container Único de Banco de Dados PostgreSQL
+  # Para reiniciar do zero e aplicar a criação dos dois bancos, execute: `docker compose down -v \ docker compose up -d --build`
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: postgres
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

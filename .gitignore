@@ -7,3 +7,5 @@ credentials_OAuth2.json
 uploads/
 todos.md
 recovery-codes/
+terraform.tfstate*
+.terraform/

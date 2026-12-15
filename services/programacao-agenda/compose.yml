@@ -1,0 +1,27 @@
+name: programacao-agenda
+# Orquestração local. Cada serviço é isolado, sem privilégios e com rede interna.
+services:
+  frontend:
+    build: ./frontend
+    ports: ["8080:8080"]
+    depends_on: [servico-importacao]
+    networks: [rede-publica, rede-interna]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    security_opt: ["no-new-privileges:true"]
+
+  servico-importacao:
+    build: ./servicos/importacao
+    env_file: .env
+    expose: ["8000"]          # não publicado no host: só o frontend (proxy) acessa
+    networks: [rede-interna]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/saude')"]
+      interval: 15s
+
+networks:
+  rede-publica: {}
+  rede-interna: { internal: true }

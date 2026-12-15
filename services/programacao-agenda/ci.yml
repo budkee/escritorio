@@ -1,0 +1,28 @@
+name: ci-seguranca
+on: [push, pull_request]
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install bandit pip-audit
+      - run: bandit -r servicos/            # análise estática (SAST)
+      - run: pip-audit -r servicos/importacao/requirements.txt   # dependências vulneráveis (SCA)
+      - run: docker build -t importacao servicos/importacao
+      - uses: aquasecurity/trivy-action@0.24.0   # scan da imagem
+        with: { image-ref: importacao, severity: "HIGH,CRITICAL", exit-code: "1" }
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r servicos/importacao/requirements.txt pytest
+      - run: cd servicos/importacao && python -m pytest -q
+  infraestrutura:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infra/terraform fmt -check
+      - run: terraform -chdir=infra/terraform init -backend=false && terraform -chdir=infra/terraform validate
+      - uses: aquasecurity/trivy-action@0.24.0   # análise de configuração (IaC)
+        with: { scan-type: config, scan-ref: infra/terraform, severity: "HIGH,CRITICAL", exit-code: "1" }

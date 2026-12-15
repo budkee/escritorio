@@ -1,0 +1,5 @@
+# Copie para terraform.tfvars (ignorado no git). Nunca versione segredos.
+id_projeto_gcp       = "meu-projeto-gcp"
+ambiente             = "dev"
+google_client_id     = "preencha-com-o-id-do-cliente-oauth"
+google_client_secret = "preencha-com-o-segredo"

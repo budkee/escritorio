@@ -1,0 +1,2 @@
+CREATE DATABASE logs_db;
+CREATE DATABASE notebooks_db;

@@ -1,0 +1,22 @@
+{
+    "name": "Python Lab Container",
+    "dockerComposeFile": "../compose.yml",
+    "service": "python-lab",
+    "workspaceFolder": "/workspace",
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "python.defaultInterpreterPath": "/usr/local/bin/python",
+                "python.languageServer": "Pylance",
+                "jupyter.notebookFileRoot": "${workspaceFolder}"
+            },
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-toolsai.jupyter",
+                "ms-azuretools.vscode-docker"
+            ]
+        }
+    },
+    "remoteUser": "root"
+}
