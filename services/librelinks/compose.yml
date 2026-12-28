@@ -1,0 +1,57 @@
+name: librelinks
+
+services:
+  mongo:
+    image: mongo:${MONGO_VERSION:-7}
+    restart: unless-stopped
+    # Prisma exige replica set, mesmo com um único nó.
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Inicializa o replica set na primeira execução e só fica "healthy"
+      # quando o nó já virou primário.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}) }
+          quit(db.hello().isWritablePrimary ? 0 : 1)
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  # Roda uma vez: cria as coleções/índices no MongoDB (prisma db push).
+  migrate:
+    image: librelinks:local
+    command: ["node", "node_modules/prisma/build/index.js", "db", "push", "--skip-generate"]
+    env_file: .env.docker
+    environment:
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-node:20-bookworm-slim}
+        NODE_MAJOR: ${NODE_MAJOR:-20}
+    image: librelinks:local
+    restart: unless-stopped
+    env_file: .env.docker
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  mongo-data:

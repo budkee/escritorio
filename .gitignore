@@ -9,3 +9,7 @@ todos.md
 recovery-codes/
 terraform.tfstate*
 .terraform/
+# Servicos locais incluidos como codigo-fonte (sem runtime, segredos ou PDFs grandes)
+.env.docker
+services/llm/primogenito_llm/knowledge-base/raw/
+services/llm/primogenito_llm/knowledge-base/.obsidian/workspace.json
